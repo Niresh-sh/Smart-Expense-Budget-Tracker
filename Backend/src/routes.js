@@ -1,0 +1,17 @@
+import { Router } from "express";
+import authRoutes from "./modules/auth/auth.routes.js";
+import categoryRoutes from "./modules/categories/category.routes.js";
+import transactionRoutes from "./modules/transactions/transaction.routes.js";
+import budgetRoutes from "./modules/budgets/budget.routes.js";
+import dashBoardRoutes from "./modules/dashBoard/dashBoard.routes.js";
+
+
+const router = Router();
+
+router.use("/auth", authRoutes);
+router.use("/categories", categoryRoutes);
+router.use("/transactions", transactionRoutes);
+router.use("/budgets", budgetRoutes);
+router.use("/dashboard", dashBoardRoutes);
+
+export default router;

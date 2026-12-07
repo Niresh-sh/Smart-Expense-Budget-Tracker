@@ -1,0 +1,24 @@
+import rateLimit from "express-rate-limit";
+
+const base = {
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { message: "Too many requests, please try again later" },
+};
+
+// Every route: generous, stops scripts hammering the API
+export const globalLimiter = rateLimit({ ...base, windowMs: 15 * 60 * 1000, limit: 300 });
+
+// Login, register, password reset: strict, stops brute force
+export const authLimiter = rateLimit({
+  ...base,
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  skipSuccessfulRequests: true,
+});
+
+// Account creation: cap per IP, counting successes too (stops signup spam)
+export const registerLimiter = rateLimit({ ...base, windowMs: 60 * 60 * 1000, limit: 10 });
+
+// Anything that triggers an email: counts every request, successful or not
+export const emailLimiter = rateLimit({ ...base, windowMs: 60 * 60 * 1000, limit: 5 });

@@ -6,4 +6,5 @@ export const toPublicUser = (u) => ({
   emailVerified: u.emailVerified,
   plan: u.plan,
   createdAt: u.createdAt,
-});
+  preferences: { emailNotifications: u.preferences?.emailNotifications ?? true },
+}); 

@@ -2,9 +2,13 @@ import { env } from "./config/env.js";
 import { logger } from "./config/logger.js";
 import { connectDB, disconnectDB } from "./config/db.js";
 import { createApp } from "./app.js";
+import { registerListeners } from "./events/listeners.js";
 
 async function main() {
   await connectDB(); // don't accept traffic until the database is ready
+
+  // inside main(), after "await connectDB();"
+registerListeners();
 
   const app = createApp();
   const server = app.listen(env.PORT, () => {

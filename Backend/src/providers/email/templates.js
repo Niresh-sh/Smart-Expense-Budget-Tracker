@@ -39,3 +39,12 @@ export function accountExistsTemplate({ name }) {
     html: layout("You already have an account", `<p>Hi ${esc(name)},</p><p>Someone tried to register with this email. You already have an account.</p>${button(url, "Reset password")}`),
   };
 }
+
+export function notificationTemplate({ name, title, message }) {
+  const url = `${env.APP_URL}/dashboard`;
+  return {
+    subject: title,
+    text: `Hi ${name},\n\n${message}\n\nOpen your dashboard: ${url}`,
+    html: layout(esc(title), `<p>Hi ${esc(name)},</p><p>${esc(message)}</p>${button(url, "Open dashboard")}`),
+  };
+}

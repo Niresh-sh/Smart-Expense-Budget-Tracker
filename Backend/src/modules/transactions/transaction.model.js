@@ -21,5 +21,9 @@ const transactionSchema = new mongoose.Schema(
 
 transactionSchema.index({ user: 1, date: -1 });
 transactionSchema.index({ user: 1, category: 1, date: -1 });
+transactionSchema.index(
+  { recurringRule: 1, date: 1 },
+  { unique: true, partialFilterExpression: { recurringRule: { $type: "objectId" } } },
+);
 
 export const Transaction = mongoose.model("Transaction", transactionSchema);

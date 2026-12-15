@@ -3,6 +3,7 @@ import { AppError } from "../../utils/AppError.js";
 import { Category } from "./category.model.js";
 import { Transaction } from "../transactions/transaction.model.js";
 import { Budget } from "../budgets/budget.model.js";
+import { RecurringRule } from "../recurring/recurring.model.js";
 
 const MAX_CUSTOM = 50;
 
@@ -46,6 +47,9 @@ export async function deleteCategory(userId, id) {
   }
   if (await Budget.exists({ user: userId, category: cat._id })) {
     throw new AppError("Category has a budget. Delete the budget first.", 409);
+  }
+  if (await RecurringRule.exists({ user: userId, category: cat._id })) {
+    throw new AppError("Category is used by a recurring rule. Delete the rule first.", 409);
   }
 
   await cat.deleteOne(); // last, only after every check has passed

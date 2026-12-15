@@ -25,3 +25,32 @@ export function addMonths(ym, n) {
   const d = new Date(Date.UTC(y, m - 1 + n, 1));
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
 }
+
+// Calendar parts of an instant, as seen in Nepal
+export function nptParts(date) {
+  const l = new Date(date.getTime() + NPT_OFFSET_MS);
+  return { y: l.getUTCFullYear(), m: l.getUTCMonth() + 1, d: l.getUTCDate() };
+}
+
+// Midnight (00:00) in Nepal on a given calendar date, as a UTC instant
+export const nptDate = (y, m, d) => new Date(Date.UTC(y, m - 1, d) - NPT_OFFSET_MS);
+
+export function todayNpt(now = new Date()) {
+  const { y, m, d } = nptParts(now);
+  return nptDate(y, m, d);
+}
+
+// "2026-12-15" -> Nepal midnight of that date
+export function dateOnlyToNpt(s) {
+  const [y, m, d] = s.split("-").map(Number);
+  return nptDate(y, m, d);
+}
+
+// Same day next month; a 31st becomes the 30th, 28th or 29th in short months
+export function nextMonthly(date, dayOfMonth) {
+  const { y, m } = nptParts(date);
+  const ny = m === 12 ? y + 1 : y;
+  const nm = m === 12 ? 1 : m + 1;
+  const daysInMonth = new Date(Date.UTC(ny, nm, 0)).getUTCDate();
+  return nptDate(ny, nm, Math.min(dayOfMonth, daysInMonth));
+}

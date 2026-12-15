@@ -3,19 +3,32 @@ import { AppError } from "../../utils/AppError.js";
 import {escapeRegex} from "../../utils/escaperegex.js";
 import { Category } from "../categories/category.model.js";
 import { Transaction } from "./transaction.model.js";
+import { bus } from "../../events/bus.js";
 
 // A category is usable if it's a system default or belongs to this user,
 // and its type matches the transaction's type.
-async function assertCategoryUsable(userId, categoryId, type) {
+export async function assertCategoryUsable(userId, categoryId, type) {
+  // Build the payload BEFORE populate(), while category is still a plain ObjectId
+
   const cat = await Category.findById(categoryId);
   const allowed = cat && (cat.user === null || cat.user.equals(userId));
   if (!allowed) throw new AppError("Invalid category", 400);
   if (cat.type !== type) throw new AppError(`Category is for ${cat.type}, not ${type}`, 400);
 }
 
+function emitChanged(tx) {
+  bus.emit("transaction.changed", {
+    userId: tx.user,
+    categoryId: tx.category,
+    type: tx.type,
+    date: tx.date,
+  });
+}
+
 export async function createTransaction(userId, data) {
   await assertCategoryUsable(userId, data.category, data.type);
   const tx = await Transaction.create({ ...data, date: data.date ?? new Date(), user: userId });
+  emitChanged(tx);
   return tx.populate("category", "name color");
 }
 
@@ -61,6 +74,7 @@ export async function updateTransaction(userId, id, data) {
   }
   Object.assign(tx, data); // data only contains validated keys
   await tx.save();
+  emitChanged(tx);
   return tx.populate("category", "name color");
 }
 

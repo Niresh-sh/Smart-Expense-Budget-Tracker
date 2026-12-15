@@ -12,6 +12,9 @@ const userSchema = new mongoose.Schema(
       tier: { type: String, enum: ["free", "pro"], default: "free" },
       proUntil: { type: Date, default: null },
     },
+    preferences: {
+      emailNotifications: { type: Boolean, default: true },
+    },
   },
   { timestamps: true },
 );

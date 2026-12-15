@@ -10,7 +10,10 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
-    "seed": "node src/scripts/seed.js"
+    "seed": "node src/scripts/seed.js",
+    "worker": "node --watch src/worker.js",
+    "start:worker": "node src/worker.js",
+    "job:recurring": "node src/scripts/runRecurring.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -22,6 +25,7 @@
     "helmet": "^8.1.0",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.2.4",
+    "node-cron": "^4.6.0",
     "nodemailer": "^10.6.3",
     "pino": "^10.4.0",
     "pino-http": "^11.0.0",

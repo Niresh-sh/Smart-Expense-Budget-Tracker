@@ -42,7 +42,7 @@ export default function NotificationBell() {
       >
         🔔
         {count > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 min-w-[18px] rounded-full bg-red-600 px-1 text-center text-[11px] font-bold text-white">
+          <span className="absolute -right-0.5 -top-0.5 min-w-4.5 rounded-full bg-red-600 px-1 text-center text-[11px] font-bold text-white">
             {count > 9 ? "9+" : count}
           </span>
         )}

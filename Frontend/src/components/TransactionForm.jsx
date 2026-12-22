@@ -6,7 +6,7 @@ import { fromPaisa, toPaisa } from "../lib/money.js";
 import { nptStart, toDateInput } from "../lib/dates.js";
 import { Alert, Button, Field, Select } from "./ui.jsx";
 
-export default function TransactionForm({ initial, categories, onClose }) {
+export default function TransactionForm({ initial, categories, onClose, source }) {
   const qc = useQueryClient();
   const isEdit = Boolean(initial?.id);
   const [error, setError] = useState(null);
@@ -26,13 +26,12 @@ export default function TransactionForm({ initial, categories, onClose }) {
         ? api.patch(`/transactions/${initial.id}`, payload)
         : api.post("/transactions", payload),
     onSuccess: () => {
-      for (const key of ["transactions", "dashboard", "budgets"])
-        qc.invalidateQueries({ queryKey: [key] });
+      for (const key of ["transactions", "dashboard", "budgets", "forecast"]) qc.invalidateQueries({ queryKey: [key] });
       qc.invalidateQueries({ queryKey: ["notifications"] });
-      setTimeout(
-        () => qc.invalidateQueries({ queryKey: ["notifications"] }),
-        1500,
-      );
+      setTimeout(() => {
+        qc.invalidateQueries({ queryKey: ["notifications"] });
+        qc.invalidateQueries({ queryKey: ["transactions"] });
+      }, 1500);
       onClose();
     },
     onError: (err) => setError(errorInfo(err)),
@@ -55,6 +54,7 @@ export default function TransactionForm({ initial, categories, onClose }) {
       category: form.category,
       description: form.description,
       date: nptStart(form.date),
+      ...(source && !isEdit && { source }),
     });
   }
 

@@ -15,6 +15,11 @@ const transactionSchema = new mongoose.Schema(
     date: { type: Date, required: true },
     source: { type: String, enum: ["manual", "ai", "recurring"], default: "manual" },
     recurringRule: { type: mongoose.Schema.Types.ObjectId, ref: "RecurringRule", default: null },
+        anomaly: {
+      flagged: { type: Boolean, default: false },
+      medianPaisa: Number,
+      ratio: Number,
+    },
   },
   { timestamps: true },
 );

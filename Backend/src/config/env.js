@@ -20,6 +20,14 @@ const schema = z.object({
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   EMAIL_FROM: z.string().default("Smart Tracker <no-reply@localhost>"),
+  LLM_BASE_URL: z.string().url().default("https://generativelanguage.googleapis.com/v1beta/openai"),
+  LLM_API_KEY: z.string().optional(),
+  LLM_MODEL: z.string().optional(),
+  LLM_REASONING_EFFORT: z.preprocess(
+    (v) => (v === "" ? undefined : v),
+    z.enum(["minimal", "low", "medium", "high"]).optional(),
+  ),
+  LLM_TIMEOUT_MS: z.coerce.number().int().min(1000).default(30000),
 }).superRefine((v, ctx) => {
   if (v.NODE_ENV === "production") {
     for (const key of ["SMTP_HOST", "SMTP_USER", "SMTP_PASS"]) {
@@ -28,7 +36,8 @@ const schema = z.object({
       }
     }
   }
-});
+},
+);
 
 const parsed = schema.safeParse(process.env);
 

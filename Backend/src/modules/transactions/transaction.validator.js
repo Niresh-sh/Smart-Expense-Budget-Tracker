@@ -8,7 +8,7 @@ const dateField = z
   .union([z.iso.date(), z.iso.datetime({ offset: true })])
   .transform((s) => new Date(s));
 
-export const createTransactionSchema = z.object({
+export const transactionFields = z.object({
   type: z.enum(["income", "expense"]),
   amountPaisa: z.number().int("Amount must be a whole number of paisa").positive().max(MAX_PAISA),
   category: objectId,
@@ -16,7 +16,11 @@ export const createTransactionSchema = z.object({
   date: dateField.optional(), // defaults to now
 });
 
-export const updateTransactionSchema = createTransactionSchema
+export const createTransactionSchema = transactionFields.extend({
+  source: z.enum(["manual", "ai"]).default("manual"), // "recurring" can only be set by the worker
+});
+
+export const updateTransactionSchema = transactionFields
   .partial()
   .refine((d) => Object.keys(d).length > 0, "Provide at least one field to update");
 

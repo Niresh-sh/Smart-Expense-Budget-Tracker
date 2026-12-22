@@ -37,3 +37,24 @@ export const useRecurring = () =>
     queryKey: ["recurring"],
     queryFn: async () => (await api.get("/recurring")).data.data,
   });
+
+  export const useForecast = () =>
+  useQuery({
+    queryKey: ["forecast"],
+    queryFn: async () => (await api.get("/ai/forecast")).data.data,
+    staleTime: 60_000,
+  });
+
+  // Resolves to null when no insight exists yet for that month
+export const useInsight = (month) =>
+  useQuery({
+    queryKey: ["insight", month],
+    queryFn: async () => (await api.get("/ai/insights", { params: { month } })).data.data,
+  });
+
+  export const useAiStatus = () =>
+  useQuery({
+    queryKey: ["ai-status"],
+    queryFn: async () => (await api.get("/ai/status")).data.data,
+    staleTime: 10 * 60_000,
+  });

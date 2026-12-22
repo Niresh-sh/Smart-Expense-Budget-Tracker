@@ -5,15 +5,19 @@ import { addMonths, currentMonth, displayDate, monthLabel, shortMonth } from "..
 import { formatRs } from "../lib/money.js";
 import { errorInfo } from "../lib/errors.js";
 import { Card, ErrorBox, Spinner } from "../components/ui.jsx";
+import ForecastCard from "../components/ForecastCard.jsx";
+import InsightCard from "../components/InsightCard.jsx";
 
 const compact = new Intl.NumberFormat("en-IN", { notation: "compact" });
 
-function Stat({ label, value, tone = "text-slate-900", note }) {
+function Stat({ label, value, tone = "text-slate-900", note,month }) {
   return (
     <Card>
       <div className="text-xs font-medium uppercase text-slate-500">{label}</div>
       <div className={`mt-1 text-2xl font-bold ${tone}`}>{value}</div>
       {note && <div className="mt-1 text-xs text-slate-500">{note}</div>}
+       {/* ...after the grid with the three <Stat /> cards: */}
+      
     </Card>
   );
 }
@@ -66,6 +70,9 @@ export default function DashboardPage() {
           note={`${summary.transactionCount} transactions`}
         />
       </div>
+
+      {month === currentMonth() && <ForecastCard />}
+      <InsightCard month={month} />
 
       {budgetAlerts.length > 0 && (
         <Card title="Budget alerts" className="mt-4">

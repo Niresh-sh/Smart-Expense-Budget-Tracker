@@ -22,3 +22,18 @@ export const registerLimiter = rateLimit({ ...base, windowMs: 60 * 60 * 1000, li
 
 // Anything that triggers an email: counts every request, successful or not
 export const emailLimiter = rateLimit({ ...base, windowMs: 60 * 60 * 1000, limit: 5 });
+
+// AI generation: capped per user, since every call can cost money
+export const aiLimiter = rateLimit({
+  ...base,
+  windowMs: 60 * 60 * 1000,
+  limit: 10,
+  keyGenerator: (req) => req.user.id,
+});
+
+export const parseLimiter = rateLimit({
+  ...base,
+  windowMs: 60 * 60 * 1000,
+  limit: 60,
+  keyGenerator: (req) => req.user.id,
+});

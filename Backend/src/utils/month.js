@@ -54,3 +54,28 @@ export function nextMonthly(date, dayOfMonth) {
   const daysInMonth = new Date(Date.UTC(ny, nm, 0)).getUTCDate();
   return nptDate(ny, nm, Math.min(dayOfMonth, daysInMonth));
 }
+
+export function daysInMonth(ym) {
+  const [y, m] = ym.split("-").map(Number);
+  return new Date(Date.UTC(y, m, 0)).getUTCDate();
+}
+
+// Today's day number in Nepal time (1 to 31)
+export const dayOfMonthNpt = (date = new Date()) => nptParts(date).d;
+
+const pad2 = (n) => String(n).padStart(2, "0");
+
+// Today's date in Nepal as "2026-12-22"
+export function todayNptString(now = new Date()) {
+  const { y, m, d } = nptParts(now);
+  return `${y}-${pad2(m)}-${pad2(d)}`;
+}
+
+export function addDaysToDateString(dateStr, n) {
+  const d = new Date(`${dateStr}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+// 0 = Sunday ... 6 = Saturday
+export const weekdayOf = (dateStr) => new Date(`${dateStr}T00:00:00Z`).getUTCDay();

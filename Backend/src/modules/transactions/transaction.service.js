@@ -22,6 +22,7 @@ function emitChanged(tx) {
     categoryId: tx.category,
     type: tx.type,
     date: tx.date,
+    transactionId: tx._id,
   });
 }
 

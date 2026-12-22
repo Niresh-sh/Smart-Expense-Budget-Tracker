@@ -11,6 +11,7 @@ const toDto = (t) => ({
   date: t.date,
   source: t.source,
   createdAt: t.createdAt,
+  anomaly: t.anomaly?.flagged ? { medianPaisa: t.anomaly.medianPaisa, ratio: t.anomaly.ratio } : null,
 });
 
 export async function list(req, res) {

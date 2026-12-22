@@ -14,7 +14,9 @@
     "worker": "node --watch src/worker.js",
     "start:worker": "node src/worker.js",
     "job:recurring": "node src/scripts/runRecurring.js",
-    "llm:check": "node src/scripts/llmCheck.mjs"
+    "llm:check": "node src/scripts/llmCheck.mjs",
+    "plan:set": "node src/scripts/setPlan.js",
+    "usage:check": "node src/scripts/usageCheck.mjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

@@ -58,3 +58,17 @@ export const useInsight = (month) =>
     queryFn: async () => (await api.get("/ai/status")).data.data,
     staleTime: 10 * 60_000,
   });
+
+  export const usePlans = () =>
+  useQuery({
+    queryKey: ["plans"],
+    queryFn: async () => (await api.get("/billing/plans")).data.data,
+    staleTime: 10 * 60_000,
+  });
+
+export const useSubscription = () =>
+  useQuery({
+    queryKey: ["subscription"],
+    queryFn: async () => (await api.get("/billing/subscription")).data.data,
+    staleTime: 0, // usage changes constantly, so fetch fresh on every visit
+  });

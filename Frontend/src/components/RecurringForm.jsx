@@ -4,7 +4,7 @@ import { api } from "../api/client.js";
 import { errorInfo } from "../lib/errors.js";
 import { toPaisa } from "../lib/money.js";
 import { toDateInput } from "../lib/dates.js";
-import { Alert, Button, Field, Select } from "./ui.jsx";
+import { Alert, Button, Field, Select, ErrorAlert } from "./ui.jsx";
 
 export default function RecurringForm({ categories, onClose }) {
   const qc = useQueryClient();
@@ -54,7 +54,7 @@ export default function RecurringForm({ categories, onClose }) {
   const f = error?.fields ?? {};
   return (
     <form onSubmit={submit}>
-      {error && <Alert>{error.message}</Alert>}
+      <ErrorAlert error={error} />
       <Select label="Type" value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value, category: "" })}>
         <option value="expense">Expense</option>
         <option value="income">Income</option>

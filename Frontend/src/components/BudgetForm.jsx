@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "../api/client.js";
 import { errorInfo } from "../lib/errors.js";
 import { fromPaisa, toPaisa } from "../lib/money.js";
-import { Alert, Button, Field, Select } from "./ui.jsx";
+import { Alert, Button, Field, Select, ErrorAlert } from "./ui.jsx";
 
 // initial = an existing budget status item (edit), or null (create)
 export default function BudgetForm({ initial, categories, budgetedIds, onClose }) {
@@ -42,7 +42,7 @@ export default function BudgetForm({ initial, categories, budgetedIds, onClose }
   const f = error?.fields ?? {};
   return (
     <form onSubmit={submit}>
-      {error && <Alert>{error.message}</Alert>}
+      <ErrorAlert error={error} />
       {isEdit ? (
         <p className="mb-4 text-sm font-medium">{initial.category.name}</p>
       ) : options.length === 0 ? (

@@ -45,7 +45,7 @@ export default function InsightCard({ month }) {
           {button("Generate")}
         </div>
       )}
-      {generate.isError && <p className="mt-2 text-xs text-red-600">{errorInfo(generate.error).message}</p>}
+           {generate.isError && <ErrorAlert error={errorInfo(generate.error)} />}
     </Card>
   );
 }

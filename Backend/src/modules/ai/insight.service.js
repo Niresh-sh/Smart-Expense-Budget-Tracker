@@ -4,6 +4,7 @@ import { Insight } from "./insight.model.js";
 import { computeInsightStats } from "./insight.stats.js";
 import { buildFacts } from "./insight.facts.js";
 import { writeNarrative } from "./insight.narrative.js";
+import { getPlan, consumeUsage, refundUsage } from "../billing/plan.service.js";
 
 const PARTIAL_TTL_MS = 6 * 60 * 60 * 1000; // the current month can refresh every 6 hours
 
@@ -34,9 +35,19 @@ export async function generateInsight(userId, month) {
   const stats = await computeInsightStats(userId, month);
   if (stats.transactionCount === 0) throw new AppError("No transactions in that month", 400);
 
-  const narrative = await writeNarrative(buildFacts(stats, month, partial));
+  // Only real generations count. Cached insights returned above are free.
+  const plan = await getPlan(userId);
+  const usagePeriod = currentMonth();
+  if (!(await consumeUsage(userId, "insight", usagePeriod, plan.limits.insightsPerMonth))) {
+    throw new AppError(
+      `The ${plan.name} plan allows ${plan.limits.insightsPerMonth} insights per month.${plan.tier === "free" ? " Upgrade to Pro for more." : ""}`,
+      403,
+      "PLAN_LIMIT",
+    );
+  }
 
   try {
+    const narrative = await writeNarrative(buildFacts(stats, month, partial));
     const doc = await Insight.findOneAndUpdate(
       { user: userId, period: month },
       { $set: { partial, narrative: narrative.text, source: narrative.source, model: narrative.model, generatedAt: new Date() } },
@@ -44,6 +55,7 @@ export async function generateInsight(userId, month) {
     );
     return toDto(doc);
   } catch (err) {
+    await refundUsage(userId, "insight", usagePeriod);
     if (err.code === 11000) return getInsight(userId, month); // a double-click raced us: use the winner
     throw err;
   }

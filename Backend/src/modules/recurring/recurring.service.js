@@ -3,14 +3,13 @@ import { nptParts, todayNpt } from "../../utils/month.js";
 import { assertCategoryUsable } from "../transactions/transaction.service.js";
 import { RecurringRule } from "./recurring.model.js";
 import { advance } from "./recurring.logic.js";
+import { assertCanAddRule } from "../billing/plan.service.js";
 
 const MAX_RULES = 30;
 const populateCat = ["category", "name color"];
 
 export async function createRule(userId, data) {
-  if ((await RecurringRule.countDocuments({ user: userId })) >= MAX_RULES) {
-    throw new AppError(`Limit of ${MAX_RULES} recurring rules reached`, 400);
-  }
+  await assertCanAddRule(userId);
   await assertCategoryUsable(userId, data.category, data.type);
   if (data.startDate < todayNpt()) {
     // A past start would make the worker create a pile of back-dated records

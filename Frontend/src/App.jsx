@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from "react-router-dom";
+import { lazy, Suspense } from "react";
 import { GuestRoute, ProtectedRoute } from "./components/RouteGuards.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
@@ -12,6 +13,9 @@ import CategoriesPage from "./pages/CategoriesPage.jsx";
 import BudgetsPage from "./pages/BudgetsPage.jsx";
 import RecurringPage from "./pages/RecurringPage.jsx";
 import SettingsPage from "./pages/SettingsPage.jsx";
+const PlanPage = lazy(() => import("./pages/PlanPage.jsx"));
+
+          
 
 export default function App() {
   return (
@@ -34,6 +38,7 @@ export default function App() {
           <Route path="/recurring" element={<RecurringPage />} />
           <Route path="/categories" element={<CategoriesPage />} />
           <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/plan" element={<PlanPage />} />
         </Route>
       </Route>
 

@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 export function AuthLayout({ title, subtitle, children }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-50 p-4">
@@ -71,3 +73,16 @@ export const Card = ({ title, children, className = "" }) => (
     {children}
   </section>
 );
+
+// An error box that offers the plans page when the cause is a plan limit
+export function ErrorAlert({ error }) {
+  if (!error) return null;
+  return (
+    <Alert>
+      {error.message}
+      {error.code === "PLAN_LIMIT" && (
+        <Link to="/plan" className="ml-2 font-semibold underline">See plans</Link>
+      )}
+    </Alert>
+  );
+}

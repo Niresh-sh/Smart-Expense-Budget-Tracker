@@ -9,6 +9,7 @@ const links = [
   { to: "/recurring", label: "Recurring" },
   { to: "/categories", label: "Categories" },
   { to: "/settings", label: "Settings" },
+  { to: "/plan", label: "Plan" },
 ];
 
 export default function AppLayout() {

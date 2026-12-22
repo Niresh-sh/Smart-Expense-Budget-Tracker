@@ -7,6 +7,7 @@ import dashBoardRoutes from "./modules/dashBoard/dashBoard.routes.js";
 import notificationRoutes from "./modules/notifications/notification.routes.js";
 import recurringRoutes from "./modules/recurring/recurring.routes.js";
 import aiRoutes from "./modules/ai/ai.routes.js";
+import billingRoutes from "./modules/billing/billing.routes.js";
 
 
 
@@ -20,5 +21,6 @@ router.use("/dashboard", dashBoardRoutes);
 router.use("/notifications", notificationRoutes);
 router.use("/recurring", recurringRoutes);
 router.use("/ai", aiRoutes);
+router.use("/billing", billingRoutes);
 
 export default router;

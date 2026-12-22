@@ -5,12 +5,15 @@ import { Category } from "../categories/category.model.js";
 import { Transaction } from "../transactions/transaction.model.js";
 import { Budget } from "./budget.model.js";
 import { levelFor, percentUsed } from "./budget.logic.js";
+import { assertCanAddBudget } from "../billing/plan.service.js";
+
 
 export async function createBudget(userId, { category, amountPaisa }) {
   const cat = await Category.findById(category);
   const allowed = cat && (cat.user === null || cat.user.equals(userId));
   if (!allowed) throw new AppError("Invalid category", 400);
   if (cat.type !== "expense") throw new AppError("Budgets can only be set on expense categories", 400);
+  await assertCanAddBudget(userId);
 
   try {
     const budget = await Budget.create({ user: userId, category, amountPaisa });

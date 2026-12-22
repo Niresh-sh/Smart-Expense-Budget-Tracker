@@ -4,7 +4,7 @@ import { api } from "../api/client.js";
 import { errorInfo } from "../lib/errors.js";
 import { fromPaisa, toPaisa } from "../lib/money.js";
 import { nptStart, toDateInput } from "../lib/dates.js";
-import { Alert, Button, Field, Select } from "./ui.jsx";
+import { Alert, Button, Field, Select, ErrorAlert } from "./ui.jsx";
 
 export default function TransactionForm({ initial, categories, onClose, source }) {
   const qc = useQueryClient();
@@ -61,7 +61,7 @@ export default function TransactionForm({ initial, categories, onClose, source }
   const f = error?.fields ?? {};
   return (
     <form onSubmit={submit}>
-      {error && <Alert>{error.message}</Alert>}
+      <ErrorAlert error={error} />
       <Select
         label="Type"
         value={form.type}

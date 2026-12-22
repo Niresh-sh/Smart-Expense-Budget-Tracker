@@ -4,6 +4,7 @@ import {escapeRegex} from "../../utils/escaperegex.js";
 import { Category } from "../categories/category.model.js";
 import { Transaction } from "./transaction.model.js";
 import { bus } from "../../events/bus.js";
+import { assertCanAddTransaction } from "../billing/plan.service.js";
 
 // A category is usable if it's a system default or belongs to this user,
 // and its type matches the transaction's type.
@@ -28,9 +29,12 @@ function emitChanged(tx) {
 
 export async function createTransaction(userId, data) {
   await assertCategoryUsable(userId, data.category, data.type);
-  const tx = await Transaction.create({ ...data, date: data.date ?? new Date(), user: userId });
+  const date = data.date ?? new Date();
+  await assertCanAddTransaction(userId, date);
+  const tx = await Transaction.create({ ...data, date, user: userId });
   emitChanged(tx);
   return tx.populate("category", "name color");
+
 }
 
 export async function listTransactions(userId, q) {

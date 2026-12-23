@@ -1,4 +1,6 @@
-import { usePlans, useSubscription } from "../hooks/queries.js";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { api } from "../api/client.js";
+import { usePayments, usePlans, useSubscription } from "../hooks/queries.js";
 import { displayDate } from "../lib/dates.js";
 import { errorInfo } from "../lib/errors.js";
 import { formatRs } from "../lib/money.js";
@@ -10,6 +12,17 @@ const LABELS = {
   recurringRules: "Recurring rules",
   aiParsesPerDay: "AI quick-add per day",
   insightsPerMonth: "Insights per month",
+};
+
+const STATUS = {
+  completed: "Paid",
+  pending: "Waiting for payment",
+  canceled: "Canceled",
+  expired: "Expired",
+  failed: "Failed",
+  refunded: "Refunded",
+  review: "Needs review",
+  created: "Starting",
 };
 
 const show = (v) => (v == null ? "Unlimited" : v);
@@ -26,10 +39,7 @@ function UsageRow({ label, used, limit }) {
       </div>
       {limit != null && (
         <div className="mt-1 h-1.5 rounded-full bg-slate-100">
-          <div
-            className={`h-1.5 rounded-full ${full ? "bg-red-500" : "bg-blue-500"}`}
-            style={{ width: `${Math.min((used * 100) / limit, 100)}%` }}
-          />
+          <div className={`h-1.5 rounded-full ${full ? "bg-red-500" : "bg-blue-500"}`} style={{ width: `${Math.min((used * 100) / limit, 100)}%` }} />
         </div>
       )}
     </div>
@@ -37,14 +47,31 @@ function UsageRow({ label, used, limit }) {
 }
 
 export default function PlanPage() {
+  const qc = useQueryClient();
   const sub = useSubscription();
   const plans = usePlans();
+  const payments = usePayments();
+
+  const checkout = useMutation({
+    mutationFn: async (plan) => (await api.post("/billing/checkout", { plan })).data.data,
+    onSuccess: (data) => {
+      if (/^https:\/\//.test(data.paymentUrl)) window.location.assign(data.paymentUrl);
+    },
+  });
+  const recheck = useMutation({
+    mutationFn: (pidx) => api.post("/billing/verify", { pidx }),
+    onSuccess: () => {
+      for (const key of ["subscription", "payments", "notifications"]) qc.invalidateQueries({ queryKey: [key] });
+    },
+  });
 
   if (sub.isLoading || plans.isLoading) return <Spinner />;
   if (sub.isError || plans.isError) return <ErrorBox message={errorInfo(sub.error ?? plans.error).message} />;
 
   const s = sub.data;
   const [free, pro] = plans.data;
+  const isPro = s.tier === "pro";
+  const actionError = checkout.error ?? recheck.error;
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
@@ -56,13 +83,32 @@ export default function PlanPage() {
             <div className="text-xs font-medium uppercase text-slate-500">Current plan</div>
             <div className="text-2xl font-bold">{s.name}</div>
           </div>
-          {s.tier === "pro" && <div className="text-sm text-slate-600">Active until {displayDate(s.proUntil)}</div>}
+          {isPro && <div className="text-sm text-slate-600">Active until {displayDate(s.proUntil)}</div>}
         </div>
         <div className="mt-3 divide-y">
           {Object.entries(LABELS).map(([key, label]) => (
             <UsageRow key={key} label={label} used={s.usage[key]} limit={s.limits[key]} />
           ))}
         </div>
+      </Card>
+
+      <Card title={isPro ? "Extend Pro" : "Upgrade to Pro"}>
+        <div className="flex flex-wrap gap-3">
+          {pro.prices.map((p) => (
+            <button
+              key={p.id}
+              onClick={() => checkout.mutate(p.id)}
+              disabled={checkout.isPending}
+              className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+            >
+              {checkout.isPending && checkout.variables === p.id ? "Opening Khalti…" : `${formatRs(p.pricePaisa)} / ${p.months === 12 ? "year" : "month"}`}
+            </button>
+          ))}
+        </div>
+        <p className="mt-3 text-xs text-slate-500">
+          You pay on Khalti's secure page. Each payment adds time to your plan; nothing renews automatically.
+        </p>
+        {actionError && <p className="mt-2 text-sm text-red-600">{errorInfo(actionError).message}</p>}
       </Card>
 
       <Card title="Compare plans">
@@ -78,19 +124,31 @@ export default function PlanPage() {
                 <td className="py-2 font-medium">{show(pro.limits[key])}</td>
               </tr>
             ))}
-            <tr>
-              <td className="py-2">Price</td>
-              <td className="py-2">Free</td>
-              <td className="py-2 font-medium">
-                {pro.prices.map((p) => `${formatRs(p.pricePaisa)} / ${p.months === 12 ? "year" : "month"}`).join(" · ")}
-              </td>
-            </tr>
           </tbody>
         </table>
-        {s.tier === "free" && (
-          <p className="mt-4 text-sm text-slate-500">Upgrading with Khalti arrives in the next update.</p>
-        )}
       </Card>
+
+      {payments.data?.length > 0 && (
+        <Card title="Payment history">
+          <ul className="divide-y text-sm">
+            {payments.data.map((p) => (
+              <li key={p.id} className="flex items-center justify-between py-2">
+                <span>
+                  {displayDate(p.createdAt)} · {p.planId === "yearly" ? "Pro, 1 year" : "Pro, 1 month"} · {formatRs(p.amountPaisa)}
+                </span>
+                <span className="flex items-center gap-3">
+                  <span className={p.status === "completed" ? "font-medium text-green-600" : "text-slate-500"}>{STATUS[p.status]}</span>
+                  {p.pidx && (
+                    <button onClick={() => recheck.mutate(p.pidx)} disabled={recheck.isPending} className="text-blue-600 hover:underline">
+                      Check status
+                    </button>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
     </div>
   );
 }

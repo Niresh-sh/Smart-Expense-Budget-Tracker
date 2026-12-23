@@ -72,3 +72,10 @@ export const useSubscription = () =>
     queryFn: async () => (await api.get("/billing/subscription")).data.data,
     staleTime: 0, // usage changes constantly, so fetch fresh on every visit
   });
+
+  export const usePayments = () =>
+  useQuery({
+    queryKey: ["payments"],
+    queryFn: async () => (await api.get("/billing/payments")).data.data,
+    staleTime: 0,
+  });

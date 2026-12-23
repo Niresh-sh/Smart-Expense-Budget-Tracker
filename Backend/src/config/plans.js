@@ -11,8 +11,8 @@ export const PLANS = {
 };
 
 export const PRO_PRICES = [
-  { id: "monthly", months: 1, pricePaisa: 19_900 }, // Rs 199
-  { id: "yearly", months: 12, pricePaisa: 199_900 }, // Rs 1,999
+  { id: "monthly", months: 1, days: 30, pricePaisa: 19_900 }, // Rs 199
+  { id: "yearly", months: 12, days: 365, pricePaisa: 199_900 }, // Rs 1,999
 ];
 
 // Infinity cannot be sent as JSON, so unlimited becomes null

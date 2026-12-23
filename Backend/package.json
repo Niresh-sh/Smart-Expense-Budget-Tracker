@@ -16,7 +16,8 @@
     "job:recurring": "node src/scripts/runRecurring.js",
     "llm:check": "node src/scripts/llmCheck.mjs",
     "plan:set": "node src/scripts/setPlan.js",
-    "usage:check": "node src/scripts/usageCheck.mjs"
+    "usage:check": "node src/scripts/usageCheck.mjs",
+    "billing:check": "node src/scripts/billingCheck.mjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

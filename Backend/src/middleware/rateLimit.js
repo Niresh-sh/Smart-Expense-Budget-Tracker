@@ -37,3 +37,6 @@ export const parseLimiter = rateLimit({
   limit: 60,
   keyGenerator: (req) => req.user.id,
 });
+
+export const checkoutLimiter = rateLimit({ ...base, windowMs: 60 * 60 * 1000, limit: 10, keyGenerator: (req) => req.user.id });
+export const verifyLimiter = rateLimit({ ...base, windowMs: 60 * 60 * 1000, limit: 60, keyGenerator: (req) => req.user.id });

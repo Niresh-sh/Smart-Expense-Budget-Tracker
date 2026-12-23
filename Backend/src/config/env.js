@@ -14,7 +14,7 @@ const schema = z.object({
       JWT_ACCESS_EXPIRES: z.string().default("15m"),
   REFRESH_TOKEN_DAYS: z.coerce.number().int().positive().default(14),
   COOKIE_SAMESITE: z.enum(["lax", "strict", "none"]).default("lax"),
-    APP_URL: z.string().url().default("http://localhost:5173"), // frontend base URL, used in email links
+   APP_URL: z.string().url().default("http://localhost:5173"), // frontend base URL, used in email links
   SMTP_HOST: z.string().optional(),
   SMTP_PORT: z.coerce.number().int().default(587),
   SMTP_USER: z.string().optional(),
@@ -25,12 +25,14 @@ const schema = z.object({
   LLM_MODEL: z.string().optional(),
   LLM_REASONING_EFFORT: z.preprocess(
     (v) => (v === "" ? undefined : v),
-    z.enum(["minimal", "low", "medium", "high"]).optional(),
+    z.enum(["minimal", "low", "medium", "high"]).optional(), 
   ),
+  KHALTI_SECRET_KEY: z.string().optional(),
+  KHALTI_ENV: z.enum(["sandbox", "production"]).default("sandbox"),
   LLM_TIMEOUT_MS: z.coerce.number().int().min(1000).default(30000),
 }).superRefine((v, ctx) => {
   if (v.NODE_ENV === "production") {
-    for (const key of ["SMTP_HOST", "SMTP_USER", "SMTP_PASS"]) {
+    for (const key of ["SMTP_HOST", "SMTP_USER", "SMTP_PASS", "KHALTI_SECRET_KEY"]) {
       if (!v[key]) {
         ctx.addIssue({ code: "custom", path: [key], message: `${key} is required in production` });
       }

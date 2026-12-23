@@ -14,6 +14,7 @@ import BudgetsPage from "./pages/BudgetsPage.jsx";
 import RecurringPage from "./pages/RecurringPage.jsx";
 import SettingsPage from "./pages/SettingsPage.jsx";
 const PlanPage = lazy(() => import("./pages/PlanPage.jsx"));
+const BillingReturnPage = lazy(() => import("./pages/BillingReturnPage.jsx"));
 
           
 
@@ -39,6 +40,7 @@ export default function App() {
           <Route path="/categories" element={<CategoriesPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/plan" element={<PlanPage />} />
+          <Route path="/billing/return" element={<BillingReturnPage />} />
         </Route>
       </Route>
 

@@ -8,6 +8,7 @@ import notificationRoutes from "./modules/notifications/notification.routes.js";
 import recurringRoutes from "./modules/recurring/recurring.routes.js";
 import aiRoutes from "./modules/ai/ai.routes.js";
 import billingRoutes from "./modules/billing/billing.routes.js";
+import adminRoutes from "./modules/admin/admin.routes.js";
 
 
 
@@ -22,5 +23,6 @@ router.use("/notifications", notificationRoutes);
 router.use("/recurring", recurringRoutes);
 router.use("/ai", aiRoutes);
 router.use("/billing", billingRoutes);
+router.use("/admin", adminRoutes);
 
 export default router;

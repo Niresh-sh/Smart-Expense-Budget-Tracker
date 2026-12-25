@@ -55,7 +55,7 @@ export async function createCheckout(userId, planId, provider = paymentProvider)
 }
 
 // Adds days to Pro in ONE atomic database step: from now, or from the current end date if still Pro
-async function extendPro(userId, days) {
+export async function extendPro(userId, days) {
   await User.collection.updateOne({ _id: userId }, [
     {
       $set: {

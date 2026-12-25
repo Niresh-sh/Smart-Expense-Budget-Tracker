@@ -21,3 +21,10 @@ export function GuestRoute() {
   if (user) return <Navigate to="/dashboard" replace />;
   return <Outlet />;
 }
+
+// A convenience only: the server checks the role again on every admin request
+export function AdminRoute() {
+  const { user } = useAuth();
+  if (user?.role !== "admin") return <Navigate to="/dashboard" replace />;
+  return <Outlet />;
+}

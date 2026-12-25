@@ -2,6 +2,7 @@ import { Router } from "express";
 import { validate } from "../../middleware/validate.js";
 import { authenticate } from "../../middleware/auth.js";
 import { authLimiter, registerLimiter, emailLimiter } from "../../middleware/rateLimit.js";
+import { requireTrustedOrigin } from "../../middleware/origin.js";
 import {
   registerSchema,
   loginSchema,
@@ -22,7 +23,7 @@ import {
 } from "./auth.controller.js";
 
 const router = Router();
-
+router.use(requireTrustedOrigin);
 router.post("/register", registerLimiter, validate({ body: registerSchema }), register);
 router.post("/login", authLimiter, validate({ body: loginSchema }), login);
 router.post("/refresh", refresh);

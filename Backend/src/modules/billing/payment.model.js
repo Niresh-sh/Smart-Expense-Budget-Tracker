@@ -21,6 +21,9 @@ const paymentSchema = new mongoose.Schema(
     grantedAt: { type: Date, default: null }, // set exactly once, when Pro time was added
     proUntilAfter: Date,
     lastLookup: mongoose.Schema.Types.Mixed,
+    resolvedAt: { type: Date, default: null },
+    resolvedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+    resolution: String,
   },
   { timestamps: true },
 );

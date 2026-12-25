@@ -14,10 +14,14 @@ export function createApp() {
   const app = express();
 
   app.disable("x-powered-by");
-  if (env.NODE_ENV === "production") app.set("trust proxy", 1);
+  if (env.TRUST_PROXY_HOPS > 0) app.set("trust proxy", env.TRUST_PROXY_HOPS);
 
   app.use(pinoHttp({ logger }));
   app.use(helmet());
+  app.use("/api", (req, res, next) => {
+    res.set("Cache-Control", "no-store"); // financial data must never sit in a browser or proxy cache
+    next();
+  });
   app.use(
     cors({
       origin: env.CLIENT_ORIGINS,
@@ -32,7 +36,9 @@ export function createApp() {
 
   app.get("/health", (req, res) => {
     const dbUp = mongoose.connection.readyState === 1;
-    res.status(dbUp ? 200 : 503).json({ status: dbUp ? "ok" : "degraded", uptime: process.uptime() });
+    res
+      .status(dbUp ? 200 : 503)
+      .json({ status: dbUp ? "ok" : "degraded", uptime: process.uptime() });
   });
 
   app.use("/api/v1", apiRouter);

@@ -30,6 +30,8 @@ const schema = z.object({
   KHALTI_SECRET_KEY: z.string().optional(),
   KHALTI_ENV: z.enum(["sandbox", "production"]).default("sandbox"),
   LLM_TIMEOUT_MS: z.coerce.number().int().min(1000).default(30000),
+    // How many reverse proxies sit in front of the API (0 locally). Set to 1 on most hosts.
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
 }).superRefine((v, ctx) => {
   if (v.NODE_ENV === "production") {
     for (const key of ["SMTP_HOST", "SMTP_USER", "SMTP_PASS", "KHALTI_SECRET_KEY"]) {

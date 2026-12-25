@@ -7,6 +7,7 @@ import { RefreshToken } from "./refreshToken.model.js";
 import { signAccessToken, generateRefreshToken, hashToken } from "./token.service.js";
 import { consumeAuthToken } from "./authToken.service.js";
 import { sendVerificationEmail, sendPasswordResetEmail, sendAccountExistsEmail } from "./auth.emails.js";
+import { assertNotLocked, recordFailure, clearFailures } from "./loginThrottle.service.js";
 
 const BCRYPT_COST = 12;
 
@@ -35,11 +36,16 @@ export async function registerUser({ name, email, password }) {
 }
 
 export async function verifyCredentials(email, password) {
+  await assertNotLocked(email); // the same answer whether or not the email has an account
   const user = await User.findOne({ email }).select("+passwordHash");
   const ok = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH);
-  if (!user || !ok) throw new AppError("Invalid email or password", 401);
+  if (!user || !ok) {
+    await recordFailure(email);
+    throw new AppError("Invalid email or password", 401);
+  }
+  await clearFailures(email);
   if (user.status !== "active") throw new AppError("Account is disabled", 403);
-   if (!user.emailVerified) throw new AppError("Please verify your email first", 403, "EMAIL_NOT_VERIFIED");
+  if (!user.emailVerified) throw new AppError("Please verify your email first", 403, "EMAIL_NOT_VERIFIED");
   return user;
 }
 
@@ -112,4 +118,7 @@ export async function resetPassword(rawToken, newPassword) {
   await User.updateOne({ _id: userId }, { passwordHash, emailVerified: true });
   // Kill every session: whoever might have had access is signed out
   await RefreshToken.updateMany({ user: userId, revokedAt: null }, { revokedAt: new Date() });
+  // Clear any login attempts for this user
+  const owner = await User.findById(userId).select("email");
+  if (owner) await clearFailures(owner.email); // a reset also lifts any lock
 }

@@ -17,7 +17,13 @@
     "llm:check": "node src/scripts/llmCheck.mjs",
     "plan:set": "node src/scripts/setPlan.js",
     "usage:check": "node src/scripts/usageCheck.mjs",
-    "billing:check": "node src/scripts/billingCheck.mjs"
+    "billing:check": "node src/scripts/billingCheck.mjs",
+    "job:run": "node src/scripts/runJob.mjs",
+    "jobs:check": "node src/scripts/jobsCheck.mjs",
+    "admin:set": "node src/scripts/setRole.js",
+    "admin:check": "node src/scripts/adminCheck.mjs",
+    "clean:testdata": "node src/scripts/cleanTestData.js",
+    "throttle:check": "node src/scripts/throttleCheck.mjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

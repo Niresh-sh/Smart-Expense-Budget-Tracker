@@ -30,6 +30,7 @@ export default function AppLayout() {
           {links.map((l) => (
             <NavLink key={l.to} to={l.to} className={linkClass}>{l.label}</NavLink>
           ))}
+          {user.role === "admin" && <NavLink to="/admin" className={linkClass}>Admin</NavLink>}
         </nav>
         <div className="mt-4 border-t pt-4 text-xs text-slate-500 md:mt-8">
           <div className="truncate font-medium text-slate-700">{user.name}</div>

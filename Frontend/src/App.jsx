@@ -1,6 +1,6 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { lazy, Suspense } from "react";
-import { GuestRoute, ProtectedRoute } from "./components/RouteGuards.jsx";
+import {AdminRoute, GuestRoute, ProtectedRoute } from "./components/RouteGuards.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
 import VerifyEmailPage from "./pages/VerifyEmailPage.jsx";
@@ -15,6 +15,7 @@ import RecurringPage from "./pages/RecurringPage.jsx";
 import SettingsPage from "./pages/SettingsPage.jsx";
 const PlanPage = lazy(() => import("./pages/PlanPage.jsx"));
 const BillingReturnPage = lazy(() => import("./pages/BillingReturnPage.jsx"));
+const AdminPage = lazy(() => import("./pages/AdminPage.jsx"));
 
           
 
@@ -41,6 +42,9 @@ export default function App() {
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/plan" element={<PlanPage />} />
           <Route path="/billing/return" element={<BillingReturnPage />} />
+          <Route element={<AdminRoute />}>
+            <Route path="/admin" element={<AdminPage />} />
+          </Route>
         </Route>
       </Route>
 

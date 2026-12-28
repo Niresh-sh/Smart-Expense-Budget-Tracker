@@ -7,8 +7,6 @@
   "type": "module",
   "main": "src/server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "nodemon src/server.js",
     "start": "node src/server.js",
     "seed": "node src/scripts/seed.js",
     "worker": "node --watch src/worker.js",
@@ -23,7 +21,16 @@
     "admin:set": "node src/scripts/setRole.js",
     "admin:check": "node src/scripts/adminCheck.mjs",
     "clean:testdata": "node src/scripts/cleanTestData.js",
-    "throttle:check": "node src/scripts/throttleCheck.mjs"
+    "throttle:check": "node src/scripts/throttleCheck.mjs",
+    "account:check": "node src/scripts/accountCheck.mjs",
+    "user:delete": "node src/scripts/deleteUser.js",
+    "attack:check": "node src/scripts/attackCheck.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:db": "node tests/helpers/mongoCheck.mjs",
+    "test:unit": "vitest run tests/unit",
+    "test:api": "vitest run tests/api",
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -42,6 +49,10 @@
     "zod": "^4.3.6"
   },
   "devDependencies": {
-    "pino-pretty": "^13.2.0"
+    "@vitest/coverage-v8": "^5.1.2",
+    "mongodb-memory-server": "^12.1.0",
+    "pino-pretty": "^13.2.0",
+    "supertest": "^7.3.2",
+    "vitest": "^5.1.2"
   }
 }

@@ -10,14 +10,12 @@ import InsightCard from "../components/InsightCard.jsx";
 
 const compact = new Intl.NumberFormat("en-IN", { notation: "compact" });
 
-function Stat({ label, value, tone = "text-slate-900", note,month }) {
+function Stat({ label, value, tone = "text-slate-900", note }) {
   return (
     <Card>
       <div className="text-xs font-medium uppercase text-slate-500">{label}</div>
       <div className={`mt-1 text-2xl font-bold ${tone}`}>{value}</div>
       {note && <div className="mt-1 text-xs text-slate-500">{note}</div>}
-       {/* ...after the grid with the three <Stat /> cards: */}
-      
     </Card>
   );
 }

@@ -9,6 +9,7 @@ import {
   verifyEmailSchema,
   emailOnlySchema,
   resetPasswordSchema,
+  changePasswordSchema,
 } from "./auth.validator.js";
 import {
   register,
@@ -20,6 +21,8 @@ import {
   resendVerificationHandler,
   forgotPasswordHandler,
   resetPasswordHandler,
+  changePasswordHandler,
+  logoutAllHandler,
 } from "./auth.controller.js";
 
 const router = Router();
@@ -34,5 +37,7 @@ router.post("/verify-email", authLimiter, validate({ body: verifyEmailSchema }),
 router.post("/resend-verification", emailLimiter, validate({ body: emailOnlySchema }), resendVerificationHandler);
 router.post("/forgot-password", emailLimiter, validate({ body: emailOnlySchema }), forgotPasswordHandler);
 router.post("/reset-password", authLimiter, validate({ body: resetPasswordSchema }), resetPasswordHandler);
+router.post("/change-password", authenticate, authLimiter, validate({ body: changePasswordSchema }), changePasswordHandler);
+router.post("/logout-all", authenticate, logoutAllHandler);
 
 export default router;

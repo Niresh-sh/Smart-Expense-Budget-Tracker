@@ -43,3 +43,7 @@ export function timeAgo(d) {
   if (days < 30) return `${days} d ago`;
   return displayDate(d);
 }
+
+// Whole days from now until a date, rounded up. Never negative: a date in the past is 0.
+// Lives here, outside any component, so components stay pure.
+export const daysUntil = (iso) => Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / 86_400_000));

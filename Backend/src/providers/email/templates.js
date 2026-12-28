@@ -48,3 +48,20 @@ export function notificationTemplate({ name, title, message }) {
     html: layout(esc(title), `<p>Hi ${esc(name)},</p><p>${esc(message)}</p>${button(url, "Open dashboard")}`),
   };
 }
+
+export function passwordChangedTemplate({ name }) {
+  const url = `${env.APP_URL}/forgot-password`;
+  return {
+    subject: "Your password was changed",
+    text: `Hi ${name},\n\nYour password was just changed and your other devices were signed out. If this was you, nothing more is needed. If it was not you, reset your password right away: ${url}`,
+    html: layout("Your password was changed", `<p>Hi ${esc(name)},</p><p>Your password was just changed and your other devices were signed out. If this was you, nothing more is needed.</p><p>If it was not you, reset your password right away.</p>${button(url, "Reset password")}`),
+  };
+}
+
+export function accountDeletedTemplate({ name }) {
+  return {
+    subject: "Your account was deleted",
+    text: `Hi ${name},\n\nYour Smart Tracker account and its data were deleted, as you asked. Payment records are kept for accounting without any link to you. If this was not you, please contact support.`,
+    html: layout("Your account was deleted", `<p>Hi ${esc(name)},</p><p>Your account and its data were deleted, as you asked. Payment records are kept for accounting without any link to you.</p><p>If this was not you, please contact support.</p>`),
+  };
+}

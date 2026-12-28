@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "../api/client.js";
 import { usePayments, usePlans, useSubscription } from "../hooks/queries.js";
-import { displayDate } from "../lib/dates.js";
+import { displayDate,daysUntil } from "../lib/dates.js";
 import { errorInfo } from "../lib/errors.js";
 import { formatRs } from "../lib/money.js";
 import { Card, ErrorBox, Spinner } from "../components/ui.jsx";
@@ -81,9 +81,7 @@ export default function PlanPage() {
   const s = sub.data;
   const [free, pro] = plans.data;
   const isPro = s.tier === "pro";
-  const daysLeft = isPro
-    ? Math.ceil((new Date(s.proUntil) - Date.now()) / 86_400_000)
-    : null;
+   const daysLeft = isPro ? daysUntil(s.proUntil) : null;
   const actionError = checkout.error ?? recheck.error;
 
   return (

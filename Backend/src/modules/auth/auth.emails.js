@@ -4,6 +4,8 @@ import {
   verifyEmailTemplate,
   resetPasswordTemplate,
   accountExistsTemplate,
+  passwordChangedTemplate,
+  accountDeletedTemplate,
 } from "../../providers/email/templates.js";
 import { createAuthToken } from "./authToken.service.js";
 
@@ -34,5 +36,21 @@ export async function sendAccountExistsEmail(user) {
     await sendEmail({ to: user.email, ...accountExistsTemplate({ name: user.name }) });
   } catch (err) {
     logger.error({ err }, "Failed to send account-exists email");
+  }
+}
+
+export async function sendPasswordChangedEmail(user) {
+  try {
+    await sendEmail({ to: user.email, ...passwordChangedTemplate({ name: user.name }) });
+  } catch (err) {
+    logger.error({ err }, "Failed to send password-changed email");
+  }
+}
+
+export async function sendAccountDeletedEmail({ email, name }) {
+  try {
+    await sendEmail({ to: email, ...accountDeletedTemplate({ name }) });
+  } catch (err) {
+    logger.error({ err }, "Failed to send account-deleted email");
   }
 }

@@ -15,6 +15,8 @@ export function createApp() {
 
   app.disable("x-powered-by");
   if (env.TRUST_PROXY_HOPS > 0) app.set("trust proxy", env.TRUST_PROXY_HOPS);
+    // Never change this to "extended": it turns ?a[$ne]=x into a nested object (a NoSQL injection path)
+  app.set("query parser", "simple");
 
   app.use(pinoHttp({ logger }));
   app.use(helmet());

@@ -9,6 +9,7 @@ import recurringRoutes from "./modules/recurring/recurring.routes.js";
 import aiRoutes from "./modules/ai/ai.routes.js";
 import billingRoutes from "./modules/billing/billing.routes.js";
 import adminRoutes from "./modules/admin/admin.routes.js";
+import userRoutes from "./modules/users/user.routes.js";
 
 
 
@@ -24,5 +25,6 @@ router.use("/recurring", recurringRoutes);
 router.use("/ai", aiRoutes);
 router.use("/billing", billingRoutes);
 router.use("/admin", adminRoutes);
+router.use("/users", userRoutes);
 
 export default router;

@@ -3,6 +3,9 @@ import { api } from "../api/client.js";
 import { useAuth } from "../context/useAuth.js";
 import { errorInfo } from "../lib/errors.js";
 import { Card, Spinner } from "../components/ui.jsx";
+import ChangePasswordCard from "../components/settings/ChangePasswordCard.jsx";
+import DataCard from "../components/settings/DataCard.jsx";
+import DeleteAccountCard from "../components/settings/DeleteAccountCard.jsx";
 
 export default function SettingsPage() {
   const { user } = useAuth();
@@ -50,6 +53,10 @@ export default function SettingsPage() {
           </label>
         )}
       </Card>
+
+      <ChangePasswordCard />
+      <DataCard />
+      <DeleteAccountCard />
     </div>
   );
 }

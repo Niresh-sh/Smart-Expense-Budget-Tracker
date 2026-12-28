@@ -76,8 +76,8 @@ export async function extendPro(userId, days) {
 
 // Grants Pro at most once per payment: only the request that flips grantedAt does the work
 async function ensureGranted(paymentId) {
-  const claimed = await Payment.findOneAndUpdate(
-    { _id: paymentId, status: "completed", grantedAt: null },
+   const claimed = await Payment.findOneAndUpdate(
+    { _id: paymentId, status: "completed", grantedAt: null, user: mongoose.trusted({ $ne: null }) },
     { grantedAt: new Date() },
     { returnDocument: "after" },
   );

@@ -24,7 +24,7 @@ export const updateTransactionSchema = transactionFields
   .partial()
   .refine((d) => Object.keys(d).length > 0, "Provide at least one field to update");
 
-export const listTransactionsQuerySchema = z.object({
+export const listTransactionsQuerySchema = z.strictObject({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),
   type: z.enum(["income", "expense"]).optional(),

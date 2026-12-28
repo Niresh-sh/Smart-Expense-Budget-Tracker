@@ -41,3 +41,15 @@ export const resetPasswordSchema = z
     confirmPassword: z.string().min(1, "Confirm password is required"),
   })
   .refine(...passwordsMatch);
+
+  export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "Current password is required").max(200),
+    password: passwordRule, // the new password
+    confirmPassword: z.string().min(1, "Confirm password is required"),
+  })
+  .refine(...passwordsMatch)
+  .refine((d) => d.password !== d.currentPassword, {
+    message: "The new password must be different from the current one",
+    path: ["password"],
+  });

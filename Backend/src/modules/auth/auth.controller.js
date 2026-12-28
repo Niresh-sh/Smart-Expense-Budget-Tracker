@@ -12,6 +12,8 @@ import {
   resendVerification,
   requestPasswordReset,
   resetPassword,
+  changePassword,
+  logoutAll,
 } from "./auth.service.js";
 
 const COOKIE_NAME = "refreshToken";
@@ -94,4 +96,17 @@ export async function forgotPasswordHandler(req, res) {
 export async function resetPasswordHandler(req, res) {
   await resetPassword(req.valid.body.token, req.valid.body.password);
   res.json({ message: "Password updated. Please log in again." });
+}
+
+export async function changePasswordHandler(req, res) {
+  const { currentPassword, password } = req.valid.body;
+  const { accessToken, refreshToken } = await changePassword(req.user.id, currentPassword, password, meta(req));
+  setRefreshCookie(res, refreshToken);
+  res.json({ accessToken });
+}
+
+export async function logoutAllHandler(req, res) {
+  await logoutAll(req.user.id);
+  clearRefreshCookie(res);
+  res.status(204).end();
 }

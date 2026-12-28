@@ -6,7 +6,7 @@ import { User } from "../users/user.model.js";
 import { RefreshToken } from "./refreshToken.model.js";
 import { signAccessToken, generateRefreshToken, hashToken } from "./token.service.js";
 import { consumeAuthToken } from "./authToken.service.js";
-import { sendVerificationEmail, sendPasswordResetEmail, sendAccountExistsEmail } from "./auth.emails.js";
+import { sendVerificationEmail, sendPasswordResetEmail, sendAccountExistsEmail, sendPasswordChangedEmail } from "./auth.emails.js";
 import { assertNotLocked, recordFailure, clearFailures } from "./loginThrottle.service.js";
 
 const BCRYPT_COST = 12;
@@ -122,3 +122,25 @@ export async function resetPassword(rawToken, newPassword) {
   const owner = await User.findById(userId).select("email");
   if (owner) await clearFailures(owner.email); // a reset also lifts any lock
 }
+
+export async function changePassword(userId, currentPassword, newPassword, meta) {
+  const user = await User.findById(userId).select("+passwordHash");
+  if (!user || user.status !== "active") throw new AppError("Authentication required", 401);
+
+  await assertNotLocked(user.email);
+  if (!(await bcrypt.compare(currentPassword, user.passwordHash))) {
+    await recordFailure(user.email); // guessing here counts like guessing at login
+    throw new AppError("Current password is incorrect", 400, "WRONG_PASSWORD");
+  }
+  await clearFailures(user.email);
+
+  user.passwordHash = await bcrypt.hash(newPassword, BCRYPT_COST);
+  await user.save();
+  await RefreshToken.updateMany({ user: user._id, revokedAt: null }, { revokedAt: new Date() }); // every device
+  const session = await issueSession(user, { meta }); // this device stays signed in
+  void sendPasswordChangedEmail(user);
+  return session;
+}
+
+export const logoutAll = (userId) =>
+  RefreshToken.updateMany({ user: userId, revokedAt: null }, { revokedAt: new Date() });

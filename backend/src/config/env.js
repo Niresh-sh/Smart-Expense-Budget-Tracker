@@ -32,16 +32,24 @@ const schema = z.object({
   LLM_TIMEOUT_MS: z.coerce.number().int().min(1000).default(30000),
     // How many reverse proxies sit in front of the API (0 locally). Set to 1 on most hosts.
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
+    // Where the built frontend lives (production serves it from the same address as the API)
+  WEB_DIST: z.string().optional(),
+  // Secret for the scheduled-job endpoints. Leave unset to switch them off.
+  JOBS_TOKEN: z.preprocess((v) => (v === "" ? undefined : v), z.string().min(32, "JOBS_TOKEN must be at least 32 characters").optional()),
+  // Email over HTTPS (works on hosts that block SMTP)
+  BREVO_API_KEY: z.string().optional(),
 }).superRefine((v, ctx) => {
-  if (v.NODE_ENV === "production") {
-    for (const key of ["SMTP_HOST", "SMTP_USER", "SMTP_PASS", "KHALTI_SECRET_KEY"]) {
-      if (!v[key]) {
-        ctx.addIssue({ code: "custom", path: [key], message: `${key} is required in production` });
-      }
-    }
+  if (v.NODE_ENV !== "production") return;
+  const need = (path, message) => ctx.addIssue({ code: "custom", path: [path], message });
+
+  if (!v.BREVO_API_KEY && !(v.SMTP_HOST && v.SMTP_USER && v.SMTP_PASS)) {
+    need("BREVO_API_KEY", "Set BREVO_API_KEY (or SMTP_HOST, SMTP_USER and SMTP_PASS) in production");
   }
-},
-);
+  if (!v.KHALTI_SECRET_KEY) need("KHALTI_SECRET_KEY", "KHALTI_SECRET_KEY is required in production");
+  if (v.EMAIL_FROM.includes("localhost")) need("EMAIL_FROM", "EMAIL_FROM must be a real, verified sender in production");
+  if (v.APP_URL.includes("localhost")) need("APP_URL", "APP_URL must be the public address in production");
+  if (v.CLIENT_ORIGINS.some((o) => o.includes("localhost"))) need("CLIENT_ORIGINS", "CLIENT_ORIGINS must be the public address in production");
+});
 
 const parsed = schema.safeParse(process.env);
 

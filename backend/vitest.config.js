@@ -25,6 +25,8 @@ export default defineConfig({
       LLM_MODEL: "",
       LLM_REASONING_EFFORT: "",
       KHALTI_SECRET_KEY: "",
+      BREVO_API_KEY: "",
+      JOBS_TOKEN: "test-jobs-token-0123456789-0123456789-abcdef",
     },
   },
 }); 

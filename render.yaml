@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: smart-expense-tracker
+    runtime: node
+    plan: free
+    region: singapore # the closest region to Nepal
+    buildCommand: cd frontend && npm ci --include=dev && npm run build && cd ../backend && npm ci --omit=dev
+    startCommand: cd backend && node src/server.js
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - { key: NODE_VERSION, value: "22" }
+      - { key: NODE_ENV, value: production }
+      - { key: VITE_API_URL, value: /api/v1 }
+      - { key: WEB_DIST, value: ../frontend/dist }
+      - { key: TRUST_PROXY_HOPS, value: "1" }
+      - { key: KHALTI_ENV, value: sandbox }
+      - { key: COOKIE_SAMESITE, value: lax }
+      # Set these in Render's dashboard (never in this file):
+      - { key: MONGO_URI, sync: false }
+      - { key: JWT_ACCESS_SECRET, sync: false }
+      - { key: JOBS_TOKEN, sync: false }
+      - { key: APP_URL, sync: false }
+      - { key: CLIENT_ORIGINS, sync: false }
+      - { key: BREVO_API_KEY, sync: false }
+      - { key: EMAIL_FROM, sync: false }
+      - { key: KHALTI_SECRET_KEY, sync: false }
+      - { key: LLM_API_KEY, sync: false }
+      - { key: LLM_MODEL, sync: false }

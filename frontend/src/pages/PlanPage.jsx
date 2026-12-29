@@ -86,7 +86,13 @@ export default function PlanPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <h1 className="text-2xl font-bold">Plan</h1>
+      <h1 className="text-2xl font-bold">Plan
+      </h1>
+       {pro.testMode && (
+        <div className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
+          Test mode: payments here use Khalti's test wallet, so no real money is charged.
+        </div>
+      )}
 
       <Card>
         <div className="flex items-center justify-between">

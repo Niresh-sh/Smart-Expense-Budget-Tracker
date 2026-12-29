@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 import { AppError } from "../../utils/AppError.js";
-import {escapeRegex} from "../../utils/escaperegex.js";
+import { escapeRegex } from "../../utils/escapeRegex.js";
 import { Category } from "../categories/category.model.js";
 import { Transaction } from "./transaction.model.js";
 import { bus } from "../../events/bus.js";

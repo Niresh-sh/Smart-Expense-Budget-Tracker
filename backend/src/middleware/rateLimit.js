@@ -45,3 +45,4 @@ export const checkoutLimiter = rateLimit({ ...base, windowMs: 60 * 60 * 1000, li
 export const verifyLimiter = rateLimit({ ...base, windowMs: 60 * 60 * 1000, limit: 60, keyGenerator: (req) => req.user.id });
 export const adminLimiter = rateLimit({ ...base, windowMs: 15 * 60 * 1000, limit: 300, keyGenerator: (req) => req.user.id });
 export const accountLimiter = rateLimit({ ...base, windowMs: 60 * 60 * 1000, limit: 10, keyGenerator: (req) => req.user.id });
+export const internalLimiter = rateLimit({ ...base, windowMs: 15 * 60 * 1000, limit: 120 });

@@ -3,3 +3,4 @@
 /.env
 /coverage/
 backups/
+/.env.example

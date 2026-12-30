@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: Backend
+        working-directory: backend
     services:
       mongo:
         image: mongo:7
@@ -25,8 +25,10 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: Backend/package-lock.json
+          cache-dependency-path: backend/package-lock.json
       - run: npm ci
+      - name: File names match what git has (Linux is case-sensitive)
+        run: npm run check:case
       - name: Check for known vulnerabilities in production dependencies
         run: npm audit --omit=dev --audit-level=high
       - name: Test
@@ -36,17 +38,17 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: Frontend
+        working-directory: frontend
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: Frontend/package-lock.json
+          cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run lint
       - run: npm test
       - run: npm run build
         env:
-          VITE_API_URL: https://api.example.com/api/v1
+          VITE_API_URL: /api/v1

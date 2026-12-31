@@ -34,7 +34,9 @@
     "test:unit": "vitest run tests/unit",
     "test:api": "vitest run tests/api",
     "test:coverage": "vitest run --coverage",
-    "test:db": "node tests/helpers/mongoCheck.mjs"
+    "test:db": "node tests/helpers/mongoCheck.mjs",
+    "backup": "node scripts/backup.mjs",
+    "email:check": "node src/scripts/emailCheck.mjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
